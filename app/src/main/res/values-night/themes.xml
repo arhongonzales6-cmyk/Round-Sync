@@ -30,5 +30,10 @@
 
         <item name="android:statusBarColor">@color/md_theme_dark_background</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:selectableItemBackground">@drawable/focus_selectable_background</item>
+        <item name="selectableItemBackground">@drawable/focus_selectable_background</item>
+        <item name="android:selectableItemBackgroundBorderless">@drawable/focus_selectable_background</item>
+        <item name="selectableItemBackgroundBorderless">@drawable/focus_selectable_background</item>
+        <item name="actionBarItemBackground">@drawable/focus_selectable_background</item>
     </style>
 </resources>
