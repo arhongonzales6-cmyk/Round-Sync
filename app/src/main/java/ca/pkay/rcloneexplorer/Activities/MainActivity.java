@@ -354,7 +354,17 @@ public class MainActivity extends AppCompatActivity
         View searchButton = this.findViewById(R.id.searchButton);
         searchButton.setVisibility(View.INVISIBLE);
 
-        int id = item.getItemId();
+        int id = item.getItemId();        if (id == R.id.nav_settings_tv) {
+            Intent settingsIntent = new Intent(this, SettingsActivity.class);
+            tryStartActivityForResult(this, settingsIntent, SETTINGS_CODE);
+            drawer.closeDrawer(GravityCompat.START);
+            return false;
+        }
+        if (id == R.id.nav_about_tv) {
+            startActivity(new Intent(this, AboutActivity.class));
+            drawer.closeDrawer(GravityCompat.START);
+            return false;
+        }
         navigationView.setCheckedItem(id);
         if (drawerPinnedRemoteIds.containsKey(id)) {
             startPinnedRemote(drawerPinnedRemoteIds.get(id));
