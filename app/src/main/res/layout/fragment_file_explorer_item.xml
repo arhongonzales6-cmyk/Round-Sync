@@ -8,7 +8,8 @@
     android:paddingTop="@dimen/filepicker_row_padding"
     android:paddingBottom="@dimen/filepicker_row_padding"
     android:theme="@style/FileListItem"
-    style="@style/FileListItem"
+    style="@style/FileListItem"    android:foreground="@drawable/focus_highlight"
+    android:addStatesFromChildren="true"
     android:orientation="vertical">
 
     <RelativeLayout
