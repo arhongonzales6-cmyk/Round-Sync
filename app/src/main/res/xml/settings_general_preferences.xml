@@ -4,7 +4,7 @@
     <Preference
         android:key="AppShortcutTempKey"
         android:title="@string/app_shortcuts_settings"
-        app:summary="Select shortcuts that you can pin on your homescreen" />
+        app:summary="Selecciona los accesos directos que puedes fijar en tu pantalla de inicio" />
 
     <Preference
         android:key="languagePickerTempKey"
@@ -50,7 +50,7 @@
             android:entries="@array/proxy_protocols"
             android:entryValues="@array/proxy_protocols"
             android:key="@string/pref_key_proxy_protocol"
-            android:summary="Protocol: %s"
+            android:summary="Protocolo: %s"
             android:title="@string/pref_proxy_protocol_dlg_title"
             app:dependency="@string/pref_key_use_proxy" />
 
