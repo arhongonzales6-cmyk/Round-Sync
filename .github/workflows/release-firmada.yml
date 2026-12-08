@@ -1,0 +1,53 @@
+name: Release firmada
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSION_NAME: 2.6.3-rclone-extra
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - name: Preparar llave de firma
+        env:
+          CLAVE: ${{ secrets.CLAVE_FIRMA }}
+        run: |
+          if [ -z "$CLAVE" ]; then echo "Falta el secreto CLAVE_FIRMA"; exit 1; fi
+          if [ -f signing/llave.jks.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -in signing/llave.jks.enc -out "$RUNNER_TEMP/llave.jks" -pass env:CLAVE
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/llave.jks" -alias roundsync -keyalg RSA -keysize 4096 -validity 36500 -storepass "$CLAVE" -keypass "$CLAVE" -dname "CN=Round Sync, O=Personal, C=MX"
+            mkdir -p signing
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in "$RUNNER_TEMP/llave.jks" -out signing/llave.jks.enc -pass env:CLAVE
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add signing/llave.jks.enc
+            git commit -m "Agregar llave de firma cifrada"
+            git push
+          fi
+      - name: Compilar release
+        env:
+          CMD_RELEASE_KEYSTORE: ${{ runner.temp }}/llave.jks
+          CMD_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.CLAVE_FIRMA }}
+          CMD_RELEASE_KEY_ALIAS: roundsync
+          CMD_RELEASE_KEY_PASSWORD: ${{ secrets.CLAVE_FIRMA }}
+        run: chmod +x gradlew && ./gradlew assembleOssRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roundsync-release
+          path: |
+            app/build/outputs/apk/oss/release/*arm64-v8a*.apk
+            app/build/outputs/apk/oss/release/*armeabi-v7a*.apk
