@@ -60,8 +60,8 @@ public class ServeDialog extends DialogFragment {
             allowRemoteAccess.setChecked(checked);
         }
 
-        ((TextInputLayout) view.findViewById(R.id.text_input_layout_user)).setHint("Username");
-        ((TextInputLayout) view.findViewById(R.id.text_input_layout_password)).setHint("Password");
+        ((TextInputLayout) view.findViewById(R.id.text_input_layout_user)).setHint("Usuario");
+        ((TextInputLayout) view.findViewById(R.id.text_input_layout_password)).setHint("Contraseña");
 
         builder.setTitle(R.string.serve_dialog_title);
         builder.setPositiveButton(R.string.ok, (dialog, which) -> sendCallback());
