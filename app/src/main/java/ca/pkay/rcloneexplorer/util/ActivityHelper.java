@@ -100,7 +100,7 @@ public class ActivityHelper {
     }
 
     public static void applyTheme(Activity activity) {
-        applyDarkMode(activity);
+        applyDarkMode(activity);installFocusHighlight(activity);
     }
 
     public static boolean isDarkTheme(Context context) {
@@ -133,5 +133,36 @@ public class ActivityHelper {
         } else {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         }
+    }    private static void installFocusHighlight(final Activity activity) {
+        if (android.os.Build.VERSION.SDK_INT < 23) {
+            return;
+        }
+        android.view.ViewTreeObserver observer = activity.getWindow().getDecorView().getViewTreeObserver();
+        observer.addOnGlobalFocusChangeListener(new android.view.ViewTreeObserver.OnGlobalFocusChangeListener() {
+            private java.lang.ref.WeakReference<View> lastView;
+            private android.graphics.drawable.Drawable lastForeground;
+
+            @Override
+            public void onGlobalFocusChanged(View oldFocus, View newFocus) {
+                View previous = lastView != null ? lastView.get() : null;
+                if (previous != null) {
+                    previous.setForeground(lastForeground);
+                }
+                lastView = null;
+                lastForeground = null;
+                if (newFocus == null) {
+                    return;
+                }
+                float density = activity.getResources().getDisplayMetrics().density;
+                android.graphics.drawable.GradientDrawable border = new android.graphics.drawable.GradientDrawable();
+                border.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+                border.setColor(0x33FFFFFF);
+                border.setStroke(Math.round(3 * density), 0xFFFFFFFF);
+                border.setCornerRadius(12 * density);
+                lastForeground = newFocus.getForeground();
+                lastView = new java.lang.ref.WeakReference<>(newFocus);
+                newFocus.setForeground(border);
+            }
+        });
     }
 }
