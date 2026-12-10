@@ -29,7 +29,7 @@
             android:paddingBottom="54dp"
             app:layoutManager="LinearLayoutManager"
             tools:listitem="@layout/fragment_file_explorer_item"
-            android:focusable="true"/>
+            android:focusable="false"/>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <com.leinardi.android.speeddial.SpeedDialOverlayLayout
