@@ -143,7 +143,8 @@ public class ActivityHelper {
             private android.graphics.drawable.Drawable lastForeground;
 
             @Override
-            public void onGlobalFocusChanged(View oldFocus, View newFocus) {                if (newFocus != null && newFocus.getId() == R.id.file_explorer_list
+            public void onGlobalFocusChanged(View oldFocus, View newFocus) {
+                if (newFocus != null && newFocus.getId() == R.id.file_explorer_list
                         && newFocus instanceof android.view.ViewGroup) {
                     final android.view.ViewGroup list = (android.view.ViewGroup) newFocus;
                     list.post(new Runnable() {
@@ -157,6 +158,17 @@ public class ActivityHelper {
                         }
                     });
             }
+                                try {
+                    String vista = "sin foco";
+                    if (newFocus != null) {
+                        vista = newFocus.getClass().getSimpleName() + " (" + (newFocus.getId() == View.NO_ID ? "sin id" : activity.getResources().getResourceEntryName(newFocus.getId())) + ")";
+                        if (newFocus.getParent() != null) {
+                            vista = vista + " dentro de " + newFocus.getParent().getClass().getSimpleName();
+                        }
+                    }
+                    android.widget.Toast.makeText(activity, vista, android.widget.Toast.LENGTH_SHORT).show();
+                } catch (Exception ignored) {
+                                }
                 View previous = lastView != null ? lastView.get() : null;
                 if (previous != null) {
                     previous.setForeground(lastForeground);
