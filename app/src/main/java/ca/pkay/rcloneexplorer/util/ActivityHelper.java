@@ -158,6 +158,23 @@ public class ActivityHelper {
                         }
                     });
             }
+                                if (newFocus != null && newFocus.getId() == R.id.background) {
+                    final View raiz = newFocus;
+                    raiz.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            raiz.setFocusable(false);
+                            raiz.setFocusableInTouchMode(false);
+                            View lista = activity.findViewById(R.id.file_explorer_list);
+                            if (lista instanceof android.view.ViewGroup) {
+                                View primera = ((android.view.ViewGroup) lista).getChildAt(0);
+                                if (primera != null) {
+                                    primera.requestFocus();
+                                }
+                            }
+                        }
+                    });
+                                }
                                 try {
                     String vista = "sin foco";
                     if (newFocus != null) {
