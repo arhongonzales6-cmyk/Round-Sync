@@ -100,7 +100,7 @@ public class ActivityHelper {
     }
 
     public static void applyTheme(Activity activity) {
-        applyDarkMode(activity);installFocusHighlight(activity);
+        applyDarkMode(activity);installFocusHighlight(activity); quitarFocoSobrante(activity);
     }
 
     public static boolean isDarkTheme(Context context) {
@@ -206,5 +206,46 @@ public class ActivityHelper {
                 newFocus.setForeground(border);
             }
         });
+    }
+        private static void quitarFocoSobrante(final Activity activity) {
+        final View raiz = activity.getWindow().getDecorView();
+        raiz.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                recorrerYQuitarFoco(raiz);
+            }
+        });
+    }
+
+    private static void recorrerYQuitarFoco(View vista) {
+        int id = vista.getId();
+        if (id == R.id.provider_tv || id == R.id.provider_rb || id == R.id.icons) {
+            View fila = vista;
+            while (fila.getParent() instanceof View
+                    && !(fila.getParent() instanceof androidx.recyclerview.widget.RecyclerView)) {
+                fila = (View) fila.getParent();
+            }
+            if (fila != vista && fila.getParent() instanceof androidx.recyclerview.widget.RecyclerView
+                    && (fila.isFocusable() || fila.isClickable())) {
+                if (!fila.isFocusable()) {
+                    fila.setFocusable(true);
+                }
+                if (vista.isFocusable()) {
+                    vista.setFocusable(false);
+                    vista.setFocusableInTouchMode(false);
+                }
+            }
+        } else if (id == R.id.breadcrumb_view) {
+            if (vista.isFocusable()) {
+                vista.setFocusable(false);
+                vista.setFocusableInTouchMode(false);
+            }
+        }
+        if (vista instanceof android.view.ViewGroup) {
+            android.view.ViewGroup grupo = (android.view.ViewGroup) vista;
+            for (int i = 0; i < grupo.getChildCount(); i++) {
+                recorrerYQuitarFoco(grupo.getChildAt(i));
+            }
+        }
     }
 }
