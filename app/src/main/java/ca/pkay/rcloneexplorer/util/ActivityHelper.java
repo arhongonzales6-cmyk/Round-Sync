@@ -143,7 +143,20 @@ public class ActivityHelper {
             private android.graphics.drawable.Drawable lastForeground;
 
             @Override
-            public void onGlobalFocusChanged(View oldFocus, View newFocus) {
+            public void onGlobalFocusChanged(View oldFocus, View newFocus) {                if (newFocus != null && newFocus.getId() == R.id.file_explorer_list
+                        && newFocus instanceof android.view.ViewGroup) {
+                    final android.view.ViewGroup list = (android.view.ViewGroup) newFocus;
+                    list.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            list.setFocusable(false);
+                            View first = list.getChildAt(0);
+                            if (first != null) {
+                                first.requestFocus();
+                            }
+                        }
+                    });
+            }
                 View previous = lastView != null ? lastView.get() : null;
                 if (previous != null) {
                     previous.setForeground(lastForeground);
