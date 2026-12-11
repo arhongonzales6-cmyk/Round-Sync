@@ -100,7 +100,7 @@ public class ActivityHelper {
     }
 
     public static void applyTheme(Activity activity) {
-        applyDarkMode(activity);installFocusHighlight(activity); quitarFocoSobrante(activity);
+        applyDarkMode(activity);installFocusHighlight(activity); quitarFocoSobrante(activity); irAlBotonFlotante(activity);
     }
 
     public static boolean isDarkTheme(Context context) {
@@ -326,5 +326,52 @@ public class ActivityHelper {
                 }
             }
         });
+    }
+        private static void irAlBotonFlotante(final Activity activity) {
+        final android.view.Window ventana = activity.getWindow();
+        final android.view.Window.Callback original = ventana.getCallback();
+        if (original == null) {
+            return;
+        }
+        ventana.setCallback(new androidx.appcompat.view.WindowCallbackWrapper(original) {
+            @Override
+            public boolean dispatchKeyEvent(android.view.KeyEvent evento) {
+                if (evento.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+                        && evento.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                    View actual = activity.getCurrentFocus();
+                    if (actual != null && !(actual instanceof android.widget.EditText)) {
+                        View raiz = actual.getRootView();
+                        if (raiz instanceof android.view.ViewGroup
+                                && android.view.FocusFinder.getInstance().findNextFocus(
+                                (android.view.ViewGroup) raiz, actual, View.FOCUS_RIGHT) == null) {
+                            View boton = buscarBotonFlotante(raiz, actual);
+                            if (boton != null) {
+                                boton.requestFocus();
+                                return true;
+                            }
+                        }
+                    }
+                }
+                return super.dispatchKeyEvent(evento);
+            }
+        });
+    }
+
+    private static View buscarBotonFlotante(View vista, View excluir) {
+        if (vista != excluir
+                && vista instanceof com.google.android.material.floatingactionbutton.FloatingActionButton
+                && vista.isShown() && vista.isFocusable()) {
+            return vista;
+        }
+        if (vista instanceof android.view.ViewGroup) {
+            android.view.ViewGroup grupo = (android.view.ViewGroup) vista;
+            for (int i = 0; i < grupo.getChildCount(); i++) {
+                View encontrado = buscarBotonFlotante(grupo.getChildAt(i), excluir);
+                if (encontrado != null) {
+                    return encontrado;
+                }
+            }
+        }
+        return null;
     }
 }
