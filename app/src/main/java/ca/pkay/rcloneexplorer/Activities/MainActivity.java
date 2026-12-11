@@ -325,6 +325,7 @@ public class MainActivity extends AppCompatActivity
         searchButton.setVisibility(View.INVISIBLE);
 
         if (drawer.isDrawerOpen(GravityCompat.START)) {
+                superOnBackPressed = false;
             drawer.closeDrawer(GravityCompat.START);
         } else if (fragment != null) {
             if(fragment instanceof FileExplorerFragment){
