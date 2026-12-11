@@ -218,6 +218,12 @@ public class ActivityHelper {
     }
 
     private static void recorrerYQuitarFoco(View vista) {
+                if (vista instanceof androidx.recyclerview.widget.RecyclerView) {
+            androidx.recyclerview.widget.RecyclerView lista = (androidx.recyclerview.widget.RecyclerView) vista;
+            if (lista.getItemAnimator() != null) {
+                lista.setItemAnimator(null);
+            }
+                }
         int id = vista.getId();
         if (id == R.id.provider_tv || id == R.id.provider_rb || id == R.id.icons) {
             View fila = vista;
