@@ -260,6 +260,17 @@ public class ActivityHelper {
         private static final View.OnKeyListener TECLAS_LISTA = new View.OnKeyListener() {
         @Override
         public boolean onKey(View fila, int keyCode, android.view.KeyEvent evento) {
+                        if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
+                View botonSiguiente = fila.getRootView().findViewById(R.id.next);
+                if (botonSiguiente != null && botonSiguiente.getVisibility() == View.VISIBLE
+                        && botonSiguiente.isFocusable()) {
+                    if (evento.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                        botonSiguiente.requestFocus();
+                    }
+                    return true;
+                }
+                return false;
+                        }
             if (keyCode != android.view.KeyEvent.KEYCODE_DPAD_DOWN
                     && keyCode != android.view.KeyEvent.KEYCODE_DPAD_UP) {
                 return false;
