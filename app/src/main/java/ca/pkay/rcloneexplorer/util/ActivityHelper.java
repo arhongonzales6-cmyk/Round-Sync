@@ -100,7 +100,7 @@ public class ActivityHelper {
     }
 
     public static void applyTheme(Activity activity) {
-        applyDarkMode(activity);installFocusHighlight(activity); quitarFocoSobrante(activity); irAlBotonFlotante(activity);
+        applyDarkMode(activity);installFocusHighlight(activity); quitarFocoSobrante(activity); irAlBotonFlotante(activity); volverDesdeBotonFlotante(activity);
     }
 
     public static boolean isDarkTheme(Context context) {
@@ -192,6 +192,11 @@ public class ActivityHelper {
                 }
                 lastView = null;
                 lastForeground = null;
+                                if (newFocus instanceof com.google.android.material.floatingactionbutton.FloatingActionButton
+                        && oldFocus != null
+                        && !(oldFocus instanceof com.google.android.material.floatingactionbutton.FloatingActionButton)) {
+                    ultimaVistaAntesDelBoton = new java.lang.ref.WeakReference<>(oldFocus);
+                                }
                                 if (newFocus != null && newFocus.getParent() instanceof androidx.recyclerview.widget.RecyclerView) {
                     newFocus.setOnKeyListener(TECLAS_LISTA);
                                 }
@@ -367,6 +372,72 @@ public class ActivityHelper {
             android.view.ViewGroup grupo = (android.view.ViewGroup) vista;
             for (int i = 0; i < grupo.getChildCount(); i++) {
                 View encontrado = buscarBotonFlotante(grupo.getChildAt(i), excluir);
+                if (encontrado != null) {
+                    return encontrado;
+                }
+            }
+        }
+        return null;
+    }
+        private static java.lang.ref.WeakReference<View> ultimaVistaAntesDelBoton;
+
+    private static void volverDesdeBotonFlotante(final Activity activity) {
+        final android.view.Window ventana = activity.getWindow();
+        final android.view.Window.Callback original = ventana.getCallback();
+        if (original == null) {
+            return;
+        }
+        ventana.setCallback(new androidx.appcompat.view.WindowCallbackWrapper(original) {
+            @Override
+            public boolean dispatchKeyEvent(android.view.KeyEvent evento) {
+                if (evento.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                        && evento.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                    View actual = activity.getCurrentFocus();
+                    if (actual instanceof com.google.android.material.floatingactionbutton.FloatingActionButton) {
+                        View destino = null;
+                        if (ultimaVistaAntesDelBoton != null) {
+                            View anterior = ultimaVistaAntesDelBoton.get();
+                            if (anterior != null && anterior.isShown() && anterior.isFocusable()) {
+                                destino = anterior;
+                                View fila = anterior;
+                                while (fila.getParent() instanceof View
+                                        && !(fila.getParent() instanceof androidx.recyclerview.widget.RecyclerView)) {
+                                    fila = (View) fila.getParent();
+                                }
+                                if (fila.getParent() instanceof androidx.recyclerview.widget.RecyclerView
+                                        && fila.isFocusable()) {
+                                    destino = fila;
+                                }
+                            }
+                        }
+                        if (destino == null) {
+                            destino = buscarPrimeraFila(actual.getRootView());
+                        }
+                        if (destino != null) {
+                            destino.requestFocus();
+                            return true;
+                        }
+                    }
+                }
+                return super.dispatchKeyEvent(evento);
+            }
+        });
+    }
+
+    private static View buscarPrimeraFila(View vista) {
+        if (vista instanceof androidx.recyclerview.widget.RecyclerView && vista.isShown()) {
+            androidx.recyclerview.widget.RecyclerView lista = (androidx.recyclerview.widget.RecyclerView) vista;
+            for (int i = 0; i < lista.getChildCount(); i++) {
+                View fila = lista.getChildAt(i);
+                if (fila.isFocusable()) {
+                    return fila;
+                }
+            }
+        }
+        if (vista instanceof android.view.ViewGroup) {
+            android.view.ViewGroup grupo = (android.view.ViewGroup) vista;
+            for (int i = 0; i < grupo.getChildCount(); i++) {
+                View encontrado = buscarPrimeraFila(grupo.getChildAt(i));
                 if (encontrado != null) {
                     return encontrado;
                 }
