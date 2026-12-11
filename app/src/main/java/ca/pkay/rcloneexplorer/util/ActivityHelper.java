@@ -192,6 +192,9 @@ public class ActivityHelper {
                 }
                 lastView = null;
                 lastForeground = null;
+                                if (newFocus != null && newFocus.getParent() instanceof androidx.recyclerview.widget.RecyclerView) {
+                    newFocus.setOnKeyListener(TECLAS_LISTA);
+                                }
                 if (newFocus == null) {
                     return;
                 }
@@ -253,5 +256,64 @@ public class ActivityHelper {
                 recorrerYQuitarFoco(grupo.getChildAt(i));
             }
         }
+    }
+        private static final View.OnKeyListener TECLAS_LISTA = new View.OnKeyListener() {
+        @Override
+        public boolean onKey(View fila, int keyCode, android.view.KeyEvent evento) {
+            if (keyCode != android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                    && keyCode != android.view.KeyEvent.KEYCODE_DPAD_UP) {
+                return false;
+            }
+            if (!(fila.getParent() instanceof androidx.recyclerview.widget.RecyclerView)) {
+                return false;
+            }
+            androidx.recyclerview.widget.RecyclerView lista = (androidx.recyclerview.widget.RecyclerView) fila.getParent();
+            androidx.recyclerview.widget.RecyclerView.LayoutManager administrador = lista.getLayoutManager();
+            if (!(administrador instanceof androidx.recyclerview.widget.LinearLayoutManager)
+                    || ((androidx.recyclerview.widget.LinearLayoutManager) administrador).getOrientation()
+                    != androidx.recyclerview.widget.RecyclerView.VERTICAL
+                    || lista.getAdapter() == null) {
+                return false;
+            }
+            int posicion = lista.getChildAdapterPosition(fila);
+            if (posicion == androidx.recyclerview.widget.RecyclerView.NO_POSITION) {
+                return false;
+            }
+            int paso = keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1;
+            int destino = posicion + paso;
+            if (destino < 0) {
+                return false;
+            }
+            if (evento.getAction() != android.view.KeyEvent.ACTION_DOWN) {
+                return true;
+            }
+            if (destino < lista.getAdapter().getItemCount()) {
+                enfocarFila(lista, destino, paso);
+            }
+            return true;
+        }
+    };
+
+    private static void enfocarFila(final androidx.recyclerview.widget.RecyclerView lista, final int posicion, final int paso) {
+        androidx.recyclerview.widget.RecyclerView.ViewHolder fila = lista.findViewHolderForAdapterPosition(posicion);
+        if (fila != null) {
+            if (!fila.itemView.requestFocus()) {
+                int siguiente = posicion + paso;
+                if (siguiente >= 0 && siguiente < lista.getAdapter().getItemCount()) {
+                    enfocarFila(lista, siguiente, paso);
+                }
+            }
+            return;
+        }
+        lista.scrollToPosition(posicion);
+        lista.post(new Runnable() {
+            @Override
+            public void run() {
+                androidx.recyclerview.widget.RecyclerView.ViewHolder nueva = lista.findViewHolderForAdapterPosition(posicion);
+                if (nueva != null) {
+                    nueva.itemView.requestFocus();
+                }
+            }
+        });
     }
 }
