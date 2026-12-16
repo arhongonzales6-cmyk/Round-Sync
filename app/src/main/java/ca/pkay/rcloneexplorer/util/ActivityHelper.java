@@ -183,7 +183,7 @@ public class ActivityHelper {
                             vista = vista + " dentro de " + newFocus.getParent().getClass().getSimpleName();
                         }
                     }
-                    android.widget.Toast.makeText(activity, vista, android.widget.Toast.LENGTH_SHORT).show();
+                    //android.widget.Toast.makeText(activity, vista, android.widget.Toast.LENGTH_SHORT).show();
                 } catch (Exception ignored) {
                                 }
                 View previous = lastView != null ? lastView.get() : null;
