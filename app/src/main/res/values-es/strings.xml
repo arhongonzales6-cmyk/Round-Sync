@@ -587,6 +587,7 @@
     <string name="sync_header">Sincronización</string>
     <string name="sync_started">Sincronización iniciada.</string>
     <string name="sync_summary">Resumen de la operación.</string>
+        <string name="sync_finished">Operación finalizada.</string>
     <!-- Messages Preferences -->
     <string name="signature_title">Tu firma</string>
     <string name="reply_title">Acción de respuesta predeterminada</string>
